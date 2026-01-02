@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSVからグラフへ変換ツール</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 CSVグラフ変換ツール</h1>
+            <p>CSVファイルをアップロードして、カスタマイズ可能なグラフを生成</p>
+        </header>
+
+        <div class="main-content">
+            <!-- CSV Upload Section -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="csvFile" accept=".csv" hidden>
+                    <div class="upload-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>CSVファイルをドラッグ&ドロップ</p>
+                        <p class="or-text">または</p>
+                        <button class="btn-primary" onclick="document.getElementById('csvFile').click()">ファイルを選択</button>
+                    </div>
+                </div>
+                <div id="fileInfo" class="file-info hidden"></div>
+            </section>
+
+            <!-- Data Preview Section -->
+            <section id="dataPreview" class="data-preview hidden">
+                <h2>データプレビュー</h2>
+                <div id="previewTable" class="table-container"></div>
+            </section>
+
+            <!-- Graph Configuration Section -->
+            <section id="configSection" class="config-section hidden">
+                <h2>グラフ設定</h2>
+
+                <div class="config-grid">
+                    <!-- Graph Type -->
+                    <div class="config-group">
+                        <label for="graphType">グラフタイプ</label>
+                        <select id="graphType">
+                            <option value="bar">棒グラフ</option>
+                            <option value="line">折れ線グラフ</option>
+                            <option value="pie">円グラフ</option>
+                            <option value="doughnut">ドーナツグラフ</option>
+                            <option value="radar">レーダーチャート</option>
+                            <option value="polarArea">極座標エリアグラフ</option>
+                        </select>
+                    </div>
+
+                    <!-- X Axis -->
+                    <div class="config-group">
+                        <label for="xAxis">X軸（横軸）</label>
+                        <select id="xAxis"></select>
+                    </div>
+
+                    <!-- Y Axis -->
+                    <div class="config-group">
+                        <label for="yAxis">Y軸（縦軸）</label>
+                        <select id="yAxis" multiple></select>
+                        <small>複数選択可能（Ctrl/Cmd + クリック）</small>
+                    </div>
+
+                    <!-- Date Grouping -->
+                    <div class="config-group">
+                        <label for="dateGrouping">日付のグループ化</label>
+                        <select id="dateGrouping">
+                            <option value="none">なし</option>
+                            <option value="month">月別</option>
+                            <option value="quarter">四半期別</option>
+                            <option value="year">年別</option>
+                        </select>
+                        <small>X軸が日付形式の場合のみ有効</small>
+                    </div>
+
+                    <!-- Graph Title -->
+                    <div class="config-group">
+                        <label for="graphTitle">グラフタイトル</label>
+                        <input type="text" id="graphTitle" placeholder="グラフのタイトルを入力">
+                    </div>
+
+                    <!-- X Axis Label -->
+                    <div class="config-group">
+                        <label for="xAxisLabel">X軸ラベル</label>
+                        <input type="text" id="xAxisLabel" placeholder="X軸のラベルを入力">
+                    </div>
+
+                    <!-- Y Axis Label -->
+                    <div class="config-group">
+                        <label for="yAxisLabel">Y軸ラベル</label>
+                        <input type="text" id="yAxisLabel" placeholder="Y軸のラベルを入力">
+                    </div>
+
+                    <!-- Background Color -->
+                    <div class="config-group">
+                        <label>
+                            <input type="checkbox" id="transparentBg" checked>
+                            背景を透過
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="generateGraph">グラフを生成</button>
+                    <button class="btn-secondary" id="downloadGraph" disabled>PNGをダウンロード</button>
+                </div>
+            </section>
+
+            <!-- Graph Display Section -->
+            <section id="graphSection" class="graph-section hidden">
+                <h2>生成されたグラフ</h2>
+                <div class="chart-container">
+                    <canvas id="myChart"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>© 2026 CSV Graph Converter | Supports multiple chart types with customizable options</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
