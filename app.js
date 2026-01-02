@@ -145,20 +145,48 @@ function setupConfiguration(results) {
         yAxisSelect.options[1].selected = true;
     }
 
+    // Update axis visibility for current graph type
+    updateAxisVisibility();
+
     configSection.classList.remove('hidden');
 }
 
 function updateAxisVisibility() {
     const graphType = document.getElementById('graphType').value;
-    const yAxisGroup = document.getElementById('yAxis').closest('.config-group');
+    const yAxisSelect = document.getElementById('yAxis');
     const xAxisLabelGroup = document.getElementById('xAxisLabel').closest('.config-group');
     const yAxisLabelGroup = document.getElementById('yAxisLabel').closest('.config-group');
+    const xAxisLabelText = document.getElementById('xAxisLabelText');
+    const yAxisLabelText = document.getElementById('yAxisLabelText');
+    const yAxisHint = document.getElementById('yAxisHint');
 
-    // Hide axis labels for pie and doughnut charts
-    if (graphType === 'pie' || graphType === 'doughnut') {
+    // Check if this is a radial chart type (pie, doughnut, polarArea)
+    const isRadialChart = graphType === 'pie' || graphType === 'doughnut' || graphType === 'polarArea';
+
+    if (isRadialChart) {
+        // Update labels for radial charts
+        xAxisLabelText.textContent = 'カテゴリ列';
+        yAxisLabelText.textContent = '値の列';
+        yAxisHint.textContent = '1つの列を選択してください';
+
+        // Change to single selection
+        yAxisSelect.removeAttribute('multiple');
+        yAxisSelect.size = 1;
+
+        // Hide axis labels for radial charts
         xAxisLabelGroup.style.display = 'none';
         yAxisLabelGroup.style.display = 'none';
     } else {
+        // Update labels for standard charts
+        xAxisLabelText.textContent = 'X軸（横軸）';
+        yAxisLabelText.textContent = 'Y軸（縦軸）';
+        yAxisHint.textContent = '複数選択可能（Ctrl/Cmd + クリック）';
+
+        // Change to multiple selection
+        yAxisSelect.setAttribute('multiple', 'multiple');
+        yAxisSelect.size = 0;
+
+        // Show axis labels for standard charts
         xAxisLabelGroup.style.display = 'flex';
         yAxisLabelGroup.style.display = 'flex';
     }
@@ -383,8 +411,23 @@ function generateGraph() {
     const yAxisLabel = document.getElementById('yAxisLabel').value;
     const transparentBg = document.getElementById('transparentBg').checked;
 
+    // Validation
+    const isRadialChart = graphType === 'pie' || graphType === 'doughnut' || graphType === 'polarArea';
+
+    if (!xColumn) {
+        const xLabel = isRadialChart ? 'カテゴリ列' : 'X軸';
+        alert(`${xLabel}を選択してください。`);
+        return;
+    }
+
     if (yColumns.length === 0) {
-        alert('Y軸の列を少なくとも1つ選択してください。');
+        const yLabel = isRadialChart ? '値の列' : 'Y軸の列';
+        alert(`${yLabel}を選択してください。`);
+        return;
+    }
+
+    if (isRadialChart && yColumns.length > 1) {
+        alert('円グラフ、ドーナツグラフ、極座標エリアグラフでは、値の列を1つだけ選択してください。');
         return;
     }
 
